@@ -1,0 +1,18 @@
+[PASS] Server sends connection instructions
+[PASS] Valid LOGIN is accepted
+[PASS] Second client receives server greeting
+[PASS] Join event is broadcast to existing clients
+[PASS] Sender receives its own broadcast
+[PASS] Other connected client receives broadcast
+[PASS] USERS lists current connected usernames
+[PASS] PING receives matching PONG
+[PASS] Duplicate usernames are rejected case-insensitively
+[PASS] Concurrent duplicate LOGIN race admits exactly one connection
+[PASS] Unknown commands return a protocol error
+[PASS] A connection cannot change its username after login
+[PASS] QUIT receives BYE acknowledgement
+[PASS] QUIT broadcasts the leave event
+[PASS] Unexpected disconnect removes the stale username from USERS
+[PASS] Server shutdown closes unauthenticated sockets and terminates the worker pool
+
+ALL INTEGRATION TESTS PASSED

@@ -1,0 +1,27 @@
+digraph TCPChatArchitecture {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.75", fontname="Arial", labelloc="t", label="Java Multi-Client TCP Chat — Architecture", fontsize=20];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.18,0.12", color="#35536f", fillcolor="#eef5fb", fontcolor="#17324d"];
+  edge [fontname="Arial", fontsize=9, color="#526b83", arrowsize=0.8];
+
+  subgraph cluster_clients {
+    label="Swing desktop clients"; color="#9eb8ce"; style="rounded,dashed";
+    a [label="Client A GUI\nSwing EDT\nBackground receiver", fillcolor="#e8f4ee", color="#55836a"];
+    b [label="Client B GUI\nSwing EDT\nBackground receiver", fillcolor="#e8f4ee", color="#55836a"];
+    c [label="Client N GUI\nSwing EDT\nBackground receiver", fillcolor="#e8f4ee", color="#55836a"];
+  }
+  s [label="ChatServer\nServerSocket accept loop", fillcolor="#eaf0fb"];
+  pool [label="Fixed ExecutorService\nClientHandler workers", fillcolor="#fff3df", color="#b58b43"];
+  protocol [label="Protocol dispatcher\nLOGIN · MSG · USERS\nPING · QUIT", fillcolor="#fff3df", color="#b58b43"];
+  registry [label="ConcurrentHashMap\ncase-insensitive user registry", fillcolor="#f1ecfb", color="#806aa8"];
+  writer [label="Synchronized per-client\noutput writer + broadcasts", fillcolor="#f1ecfb", color="#806aa8"];
+
+  a -> s [dir=both, label="Persistent TCP\nUTF-8 lines"];
+  b -> s [dir=both, label="Persistent TCP\nUTF-8 lines"];
+  c -> s [dir=both, label="Persistent TCP\nUTF-8 lines"];
+  s -> pool [label="accepted sockets"];
+  pool -> protocol [label="one handler per socket"];
+  protocol -> registry [label="atomic login / cleanup"];
+  protocol -> writer [label="responses / events"];
+  registry -> writer [label="broadcast targets"];
+  writer -> s [style=dashed, label="socket output"];
+}

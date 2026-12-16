@@ -1,0 +1,12 @@
+SERVER_READY port=57469
+Maximum concurrent clients: 10
+LOGIN username=Bob remote=/127.0.0.1:51092 worker=chat-worker-2
+LOGIN username=Alice remote=/127.0.0.1:51078 worker=chat-worker-1
+LOGIN username=SharedRace remote=/127.0.0.1:51130 worker=chat-worker-5
+LOGOUT username=SharedRace
+LOGOUT username=Bob
+LOGOUT username=Alice
+LOGIN username=Charlie remote=/127.0.0.1:51140 worker=chat-worker-6
+LOGOUT username=Charlie
+SERVER_STOPPING
+SERVER_STOPPED

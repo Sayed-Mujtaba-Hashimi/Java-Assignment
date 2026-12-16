@@ -1,0 +1,6 @@
+SERVER_READY port=5679
+Maximum concurrent clients: 20
+LOGIN username=Alice remote=/127.0.0.1:49024 worker=chat-worker-1
+SERVER_STOPPING
+LOGOUT username=Alice
+SERVER_STOPPED
