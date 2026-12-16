@@ -1,0 +1,5 @@
+Java TCP File Transfer Test
+
+This sample file is sent from FileClient to FileServer over a TCP socket.
+The server validates the filename and size, receives the bytes in 8 KB chunks,
+and checks the SHA-256 digest before saving the completed file.
