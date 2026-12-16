@@ -1,81 +1,32 @@
-# Java Network Connection Tester
+# Java Multi-Client Task Simulator
 
-A Java Swing desktop utility that checks whether a TCP port on a host is reachable.
-It resolves the supplied host, attempts a TCP socket connection, and displays both
-plain-language results and technical diagnostics.
+## Requirements
+- Java Development Kit (JDK) 8 or later.
+- Two source files: `ClientTask.java` and `MultiClientTaskSimulator.java`.
 
-## Features
-
-- Accepts a hostname, IPv4 address, or IPv6 literal.
-- Validates the host, TCP port (`1`–`65535`), and timeout (`100`–`120000` ms).
-- Resolves hostnames using `InetAddress.getAllByName()` and displays all returned IP addresses.
-- Attempts a TCP connection using `Socket.connect(SocketAddress, timeout)`.
-- Applies the configured timeout as a total TCP-connect time budget across resolved addresses. DNS lookup occurs before this timer starts and is governed by the operating system's resolver.
-- Uses try-with-resources so each test socket is closed automatically.
-- Runs the network work in a `SwingWorker` so the interface remains responsive.
-- Separates user-friendly explanations from developer diagnostics.
-
-## Exception handling
-
-The program handles these cases separately:
-
-- `UnknownHostException` — DNS could not resolve the hostname.
-- `SocketTimeoutException` — the TCP connection did not complete before the configured timeout.
-- `NoRouteToHostException` — the system has no route to the target.
-- `ConnectException` — the target refused or could not establish the connection (commonly a closed port).
-- `SocketException` — another socket-level problem occurred.
-- `SecurityException` — the runtime denied the network operation.
-- `IOException` — a general network I/O failure.
-
-Input errors are caught before DNS resolution or socket creation.
-
-## Layout and components
-
-- `JFrame` provides the main window.
-- `JPanel` sections organize the header, connection form, and output area.
-- `BorderLayout` structures the main window and result cards.
-- `GridBagLayout` aligns the hostname, port, and timeout fields.
-- `GridLayout` places the two result panels side by side.
-- `JTextField` collects the host, port, and timeout; `JButton` starts a test or clears output.
-- `JTextArea` displays results inside `JScrollPane` components.
-- `ActionListener` handles button and Enter-key events.
-
-## Run from source
-
-Requires JDK 17 or newer.
+## Compile and run
+Open a terminal in this folder and execute:
 
 ```bash
-javac -d classes NetworkConnectionTester.java
-java -cp classes NetworkConnectionTester
+javac ClientTask.java MultiClientTaskSimulator.java
+java MultiClientTaskSimulator
 ```
 
-## Run the packaged JAR
+The program submits 20 simulated clients to a fixed thread pool of 5 worker threads. Each client sleeps for a random interval to represent work, then reports its status.
 
-```bash
-java -jar NetworkConnectionTester.jar
-```
+## Concurrency concepts
 
-## Screenshots included
+### Race conditions
+A race condition occurs when multiple threads access shared data at the same time and the result depends on the timing of their operations. For example, using `completedClients++` on a normal integer could lose updates because the read, increment, and write are not one indivisible operation. The program uses `AtomicInteger.incrementAndGet()` so each successful completion is counted atomically.
 
-1. `screenshots/01_invalid_port.png` — port `70000` is rejected by input validation; no DNS lookup or TCP attempt occurs.
-2. `screenshots/02_dns_failure.png` — `no-such-hostname.invalid` produces `UnknownHostException`.
-3. `screenshots/03_connection_refused.png` — `127.0.0.1:1` resolves but the local TCP port refuses the connection, producing `ConnectException`.
-4. `screenshots/04_success_localhost.png` — successful TCP handshake to a temporary local test server (included as an additional verification screenshot).
+### Synchronization and thread safety
+The active client IDs are stored in a concurrent set created with `ConcurrentHashMap.newKeySet()`. Its add, remove, and read operations are safe to use from multiple worker threads. A normal `HashSet` would require external synchronization when shared this way. Each task removes its ID in a `finally` block so cleanup also happens if the task is interrupted. No explicit `synchronized` block is needed because the shared structures provide the required thread-safe operations.
 
-The screenshots are captured from the actual Swing application. The success screenshot uses a local HTTP server only as a temporary listener; the tester itself sends no application payload.
+### Thread pools
+`Executors.newFixedThreadPool(5)` creates a pool with at most five worker threads. The 20 client tasks are queued and reused across those workers instead of creating 20 separate threads. This limits concurrency and reduces thread-creation overhead.
 
-## Re-create the failure screenshots
+### Orderly shutdown
+After all tasks are submitted, `shutdown()` stops the executor from accepting new tasks while allowing submitted work to finish. `awaitTermination()` waits for completion. If the timeout expires, the program requests interruption with `shutdownNow()`.
 
-After compiling, the source includes optional demo arguments to prefill a scenario and save the visible application content as a PNG:
-
-```bash
-java -cp classes NetworkConnectionTester --demo-scenario invalid-port --capture-file screenshots/01_invalid_port.png
-java -cp classes NetworkConnectionTester --demo-scenario dns-failure --capture-file screenshots/02_dns_failure.png
-java -cp classes NetworkConnectionTester --demo-scenario connection-refused --capture-file screenshots/03_connection_refused.png
-```
-
-These flags are only for demonstrating the UI; normal use starts with the standard command above.
-
-## Scope note
-
-This program tests TCP reachability only. A successful connection does not prove that an application protocol (such as HTTP or SSH) is working, and it does not authenticate to the remote service. The configured timeout covers the TCP connection attempts, not DNS resolution.
+## Expected result
+The console shows worker thread names, each client's status, and a final summary. On a normal run, the summary should report 20 completed clients, an empty active-ID set (`[]`), and a terminated executor. Task order and worker assignment can vary between runs because execution is concurrent.

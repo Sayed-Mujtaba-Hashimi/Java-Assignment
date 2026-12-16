@@ -1,0 +1,93 @@
+============================================================
+       JAVA MULTI-CLIENT TASK SIMULATOR
+Clients: 20 | Fixed worker threads: 5
+============================================================
+[MAIN] Shutdown requested. Waiting for submitted tasks to finish...
+[pool-1-thread-4 ] Client 04 | STARTED    | Active clients: 4
+[pool-1-thread-4 ] Client 04 | PROCESSING | Simulated work: 1387 ms
+[pool-1-thread-2 ] Client 02 | STARTED    | Active clients: 2
+[pool-1-thread-2 ] Client 02 | PROCESSING | Simulated work: 637 ms
+[pool-1-thread-1 ] Client 01 | STARTED    | Active clients: 1
+[pool-1-thread-3 ] Client 03 | STARTED    | Active clients: 3
+[pool-1-thread-1 ] Client 01 | PROCESSING | Simulated work: 696 ms
+[pool-1-thread-3 ] Client 03 | PROCESSING | Simulated work: 1178 ms
+[pool-1-thread-5 ] Client 05 | STARTED    | Active clients: 5
+[pool-1-thread-5 ] Client 05 | PROCESSING | Simulated work: 1221 ms
+[pool-1-thread-2 ] Client 02 | COMPLETED  | Completed total: 1
+[pool-1-thread-2 ] Client 02 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-2 ] Client 06 | STARTED    | Active clients: 5
+[pool-1-thread-2 ] Client 06 | PROCESSING | Simulated work: 1361 ms
+[pool-1-thread-1 ] Client 01 | COMPLETED  | Completed total: 2
+[pool-1-thread-1 ] Client 01 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-1 ] Client 07 | STARTED    | Active clients: 5
+[pool-1-thread-1 ] Client 07 | PROCESSING | Simulated work: 745 ms
+[pool-1-thread-3 ] Client 03 | COMPLETED  | Completed total: 3
+[pool-1-thread-3 ] Client 03 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-3 ] Client 08 | STARTED    | Active clients: 5
+[pool-1-thread-3 ] Client 08 | PROCESSING | Simulated work: 1343 ms
+[pool-1-thread-5 ] Client 05 | COMPLETED  | Completed total: 4
+[pool-1-thread-5 ] Client 05 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-5 ] Client 09 | STARTED    | Active clients: 5
+[pool-1-thread-5 ] Client 09 | PROCESSING | Simulated work: 643 ms
+[pool-1-thread-4 ] Client 04 | COMPLETED  | Completed total: 5
+[pool-1-thread-4 ] Client 04 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-4 ] Client 10 | STARTED    | Active clients: 5
+[pool-1-thread-4 ] Client 10 | PROCESSING | Simulated work: 1350 ms
+[pool-1-thread-1 ] Client 07 | COMPLETED  | Completed total: 6
+[pool-1-thread-1 ] Client 07 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-1 ] Client 11 | STARTED    | Active clients: 5
+[pool-1-thread-1 ] Client 11 | PROCESSING | Simulated work: 814 ms
+[pool-1-thread-5 ] Client 09 | COMPLETED  | Completed total: 7
+[pool-1-thread-5 ] Client 09 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-5 ] Client 12 | STARTED    | Active clients: 5
+[pool-1-thread-5 ] Client 12 | PROCESSING | Simulated work: 667 ms
+[pool-1-thread-2 ] Client 06 | COMPLETED  | Completed total: 8
+[pool-1-thread-2 ] Client 06 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-2 ] Client 13 | STARTED    | Active clients: 5
+[pool-1-thread-2 ] Client 13 | PROCESSING | Simulated work: 1308 ms
+[pool-1-thread-1 ] Client 11 | COMPLETED  | Completed total: 9
+[pool-1-thread-1 ] Client 11 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-1 ] Client 14 | STARTED    | Active clients: 5
+[pool-1-thread-1 ] Client 14 | PROCESSING | Simulated work: 900 ms
+[pool-1-thread-3 ] Client 08 | COMPLETED  | Completed total: 10
+[pool-1-thread-3 ] Client 08 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-3 ] Client 15 | STARTED    | Active clients: 5
+[pool-1-thread-3 ] Client 15 | PROCESSING | Simulated work: 928 ms
+[pool-1-thread-5 ] Client 12 | COMPLETED  | Completed total: 11
+[pool-1-thread-5 ] Client 12 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-5 ] Client 16 | STARTED    | Active clients: 5
+[pool-1-thread-5 ] Client 16 | PROCESSING | Simulated work: 633 ms
+[pool-1-thread-4 ] Client 10 | COMPLETED  | Completed total: 12
+[pool-1-thread-4 ] Client 10 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-4 ] Client 17 | STARTED    | Active clients: 5
+[pool-1-thread-4 ] Client 17 | PROCESSING | Simulated work: 884 ms
+[pool-1-thread-1 ] Client 14 | COMPLETED  | Completed total: 13
+[pool-1-thread-1 ] Client 14 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-1 ] Client 18 | STARTED    | Active clients: 5
+[pool-1-thread-1 ] Client 18 | PROCESSING | Simulated work: 1043 ms
+[pool-1-thread-5 ] Client 16 | COMPLETED  | Completed total: 14
+[pool-1-thread-5 ] Client 16 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-5 ] Client 19 | STARTED    | Active clients: 5
+[pool-1-thread-5 ] Client 19 | PROCESSING | Simulated work: 1296 ms
+[pool-1-thread-2 ] Client 13 | COMPLETED  | Completed total: 15
+[pool-1-thread-2 ] Client 13 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-2 ] Client 20 | STARTED    | Active clients: 5
+[pool-1-thread-2 ] Client 20 | PROCESSING | Simulated work: 1038 ms
+[pool-1-thread-3 ] Client 15 | COMPLETED  | Completed total: 16
+[pool-1-thread-3 ] Client 15 | CLEANED UP | Active clients remaining: 4
+[pool-1-thread-4 ] Client 17 | COMPLETED  | Completed total: 17
+[pool-1-thread-4 ] Client 17 | CLEANED UP | Active clients remaining: 3
+[pool-1-thread-1 ] Client 18 | COMPLETED  | Completed total: 18
+[pool-1-thread-1 ] Client 18 | CLEANED UP | Active clients remaining: 2
+[pool-1-thread-2 ] Client 20 | COMPLETED  | Completed total: 19
+[pool-1-thread-2 ] Client 20 | CLEANED UP | Active clients remaining: 1
+[pool-1-thread-5 ] Client 19 | COMPLETED  | Completed total: 20
+[pool-1-thread-5 ] Client 19 | CLEANED UP | Active clients remaining: 0
+
+==================== FINAL SUMMARY ====================
+Clients submitted       : 20
+Clients completed       : 20
+Active client IDs        : []
+Executor terminated      : true
+All tasks finished       : true
+=======================================================
