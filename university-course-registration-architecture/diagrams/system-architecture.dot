@@ -1,0 +1,78 @@
+digraph UniversityRegistration {
+  graph [rankdir=TB, newrank=true, bgcolor="white", pad="0.25", nodesep="0.42", ranksep="0.58", fontname="Arial", fontsize=20, labelloc="t", label="University Course Registration — Distributed Architecture", splines=polyline, compound=true];
+  node [shape=box, style="rounded,filled", fillcolor="#F7FAFC", color="#486581", fontname="Arial", fontsize=10, margin="0.13,0.09"];
+  edge [color="#52606D", fontname="Arial", fontsize=9, arrowsize=0.75];
+
+  subgraph cluster_clients {
+    label="1. PRESENTATION LAYER"; color="#829AB1"; style="rounded,dashed";
+    students [label="Students"];
+    instructors [label="Instructors"];
+    admins [label="Administrators"];
+    clients [label="Responsive Web / Mobile Clients", fillcolor="#D9EAF7"];
+    {rank=same; students; instructors; admins;}
+    students -> clients; instructors -> clients; admins -> clients;
+  }
+
+  subgraph cluster_edge {
+    label="2. EDGE + IDENTITY SECURITY BOUNDARY"; color="#D69E36"; style="rounded";
+    cdn [label="CDN\nStatic assets"];
+    waf [label="WAF / DDoS Protection"];
+    extlb [label="External Load Balancer"];
+    gateway [label="API Gateway\nRouting • Rate limits • Token validation", fillcolor="#FCE8C3"];
+    idp [label="Identity Provider\nOIDC / OAuth 2.0", fillcolor="#FCE8C3"];
+    {rank=same; cdn; waf; idp;}
+    clients -> cdn [label="static content", style=dashed];
+    clients -> waf [label="HTTPS"];
+    waf -> extlb -> gateway;
+    clients -> idp [label="sign in", style=dashed, constraint=false];
+    gateway -> idp [label="OIDC metadata / JWKS", style=dashed, constraint=false];
+  }
+
+  subgraph cluster_app {
+    label="3. PRIVATE APPLICATION / SERVICE LAYER"; color="#2F855A"; style="rounded";
+    ilb [label="Internal Load Balancer / Service Discovery", fillcolor="#D9F2E6"];
+    profile [label="Student Profile Service"];
+    catalog [label="Course Catalog Service"];
+    registration [label="Course Registration Service\nEligibility + seat allocation", fillcolor="#C6F6D5"];
+    administration [label="Administration Service"];
+    gateway -> ilb;
+    ilb -> profile; ilb -> catalog; ilb -> registration; ilb -> administration;
+    {rank=same; profile; catalog; registration; administration;}
+  }
+
+  subgraph cluster_data {
+    label="4. PRIVATE DATA LAYER"; color="#805AD5"; style="rounded";
+    studentdb [shape=cylinder, label="Student DB", fillcolor="#E9D8FD"];
+    catalogdb [shape=cylinder, label="Catalog DB", fillcolor="#E9D8FD"];
+    registrationdb [shape=cylinder, label="Registration DB\nEnrollment + Outbox table", fillcolor="#D6BCFA"];
+    admindb [shape=cylinder, label="Administration DB", fillcolor="#E9D8FD"];
+    redis [shape=cylinder, label="Redis\nRead cache / optional sessions", fillcolor="#FEEBC8"];
+    profile -> studentdb;
+    catalog -> catalogdb;
+    registration -> registrationdb;
+    administration -> admindb;
+    profile -> redis [dir=both, label="cache", style=dashed, constraint=false];
+    catalog -> redis [dir=both, label="cache", style=dashed, constraint=false];
+    {rank=same; studentdb; catalogdb; registrationdb; admindb; redis;}
+  }
+
+  subgraph cluster_async {
+    label="5. ASYNCHRONOUS PROCESSING + EXTERNAL PROVIDERS"; color="#B7791F"; style="rounded,dashed";
+    publisher [label="Outbox Publisher\nBackground worker"];
+    broker [shape=box3d, label="Message Broker\nKafka / RabbitMQ", fillcolor="#FED7E2"];
+    notifier [label="Notification Service\nIdempotent event consumer"];
+    email [label="University Email Provider"];
+    sms [label="SMS Gateway"];
+    publisher -> broker [label="async publish"];
+    broker -> notifier [label="consume event"];
+    notifier -> email;
+    notifier -> sms;
+    {rank=same; email; sms;}
+  }
+
+  registrationdb -> publisher [label="read committed outbox rows"];
+
+  // Dotted line indicates operational telemetry exported by all tiers.
+  telemetry [label="Central Logs • Metrics • Distributed Tracing\nDashboards • Health Checks • Alerts", shape=box, style="rounded,dashed,filled", fillcolor="#EDF2F7", color="#718096"];
+  gateway -> telemetry [style=dotted, label="all tiers export telemetry", constraint=false];
+}

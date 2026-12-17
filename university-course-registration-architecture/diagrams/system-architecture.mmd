@@ -1,0 +1,67 @@
+flowchart TB
+  subgraph CLIENTS["1. PRESENTATION LAYER"]
+    ST[Students]
+    IN[Instructors]
+    AD[Administrators]
+    WEB[Responsive Web / Mobile Clients]
+    ST --> WEB
+    IN --> WEB
+    AD --> WEB
+  end
+
+  subgraph EDGE["2. EDGE + IDENTITY SECURITY BOUNDARY"]
+    CDN[CDN: static assets]
+    WAF[WAF / DDoS protection]
+    ELB[External load balancer]
+    GW[API Gateway: routing, rate limits, token checks]
+    IDP[Identity Provider: OIDC / OAuth 2.0]
+    WEB --> CDN
+    WEB --> WAF --> ELB --> GW
+    WEB -. sign-in .-> IDP
+    GW -. OIDC metadata / JWKS .-> IDP
+  end
+
+  subgraph APP["3. PRIVATE APPLICATION / SERVICE LAYER"]
+    ILB[Internal service load balancer / discovery]
+    PROFILE[Student Profile Service]
+    CATALOG[Course Catalog Service]
+    REG[Course Registration Service]
+    ADMIN[Administration Service]
+    GW --> ILB
+    ILB --> PROFILE
+    ILB --> CATALOG
+    ILB --> REG
+    ILB --> ADMIN
+    REG -. eligibility check .-> PROFILE
+    REG -. prerequisites / section check .-> CATALOG
+  end
+
+  subgraph DATA["4. PRIVATE DATA LAYER"]
+    SDB[(Student DB)]
+    CDB[(Course Catalog DB)]
+    RDB[(Registration DB<br/>Enrollment + Outbox table)]
+    ADB[(Administration DB)]
+    REDIS[(Redis: read cache / optional short-lived sessions)]
+    PROFILE --> SDB
+    CATALOG --> CDB
+    REG --> RDB
+    ADMIN --> ADB
+    PROFILE <--> REDIS
+    CATALOG <--> REDIS
+  end
+
+  subgraph ASYNC["5. ASYNCHRONOUS PROCESSING + EXTERNAL PROVIDERS"]
+    PUBLISHER[Outbox Publisher / background worker]
+    BROKER[[Message Broker: Kafka or RabbitMQ]]
+    NOTIFY[Notification Service / idempotent consumer]
+    EMAIL[University email provider]
+    SMS[SMS gateway]
+    RDB -->|committed outbox rows| PUBLISHER
+    PUBLISHER -->|asynchronous publish| BROKER
+    BROKER -->|event delivery| NOTIFY
+    NOTIFY --> EMAIL
+    NOTIFY --> SMS
+  end
+
+  OBS[Central logs, metrics, distributed traces, dashboards and alerts]
+  GW -. all tiers export telemetry .-> OBS

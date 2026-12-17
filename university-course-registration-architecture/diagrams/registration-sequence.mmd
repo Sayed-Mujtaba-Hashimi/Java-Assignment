@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor Student
+    participant Client as Web / Mobile Client
+    participant Gateway as API Gateway
+    participant Reg as Registration Service
+    participant Profile as Student Profile Service
+    participant Catalog as Course Catalog Service
+    participant DB as Registration DB
+    participant Outbox as Outbox Publisher
+    participant Broker as Message Broker
+    participant Notify as Notification Service
+
+    Student->>Client: Select section and Register
+    Client->>Gateway: POST /registrations + access token + idempotency key
+    Gateway->>Gateway: Validate token / rate limit
+    Gateway->>Reg: Forward authorized request
+    Reg->>Profile: Check student status and holds
+    Profile-->>Reg: Eligibility result
+    Reg->>Catalog: Check section and prerequisites
+    Catalog-->>Reg: Course validation result
+    Reg->>DB: Begin transaction
+    Reg->>DB: Conditional seat claim
+    Reg->>DB: Insert enrollment + idempotency result + outbox event
+    DB-->>Reg: Commit confirmed
+    Reg-->>Gateway: 201 ENROLLED
+    Gateway-->>Client: Registration confirmation
+    Client-->>Student: Show confirmed enrollment
+    Outbox->>Broker: Publish EnrollmentCreated
+    Broker-->>Notify: Deliver event
+    Notify-->>Student: Send email / SMS confirmation
